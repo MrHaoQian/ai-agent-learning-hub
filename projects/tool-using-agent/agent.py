@@ -45,6 +45,7 @@ class Agent:
 
         self.messages.append({"role": "user", "content": user_text.strip()})
 
+        tool_rounds = 0
         for _ in range(self.max_tool_rounds + 1):
             response = self.client.chat.completions.create(
                 model=self.model,
@@ -59,6 +60,12 @@ class Agent:
                 self.messages.append({"role": "assistant", "content": answer})
                 return answer
 
+            if tool_rounds >= self.max_tool_rounds:
+                answer = "I stopped because the tool-call limit was reached. Please narrow the request and try again."
+                self.messages.append({"role": "assistant", "content": answer})
+                return answer
+
+            tool_rounds += 1
             assistant_message = {
                 "role": "assistant",
                 "content": message.content,
