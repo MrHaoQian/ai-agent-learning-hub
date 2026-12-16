@@ -82,3 +82,7 @@ Please avoid committing credentials, personal data, or proprietary material.
 ## License
 
 No license has been added yet. Until a license is chosen, default copyright restrictions apply.
+
+## First runnable project
+
+Start with the [Tool-Using AI Agent](projects/tool-using-agent/README.md): a Python CLI agent powered by an OpenAI-compatible model, with safe calculator and local-time tools, bounded tool calls, and unit tests.
