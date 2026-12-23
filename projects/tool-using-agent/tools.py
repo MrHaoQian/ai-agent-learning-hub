@@ -1,6 +1,7 @@
 """Explicit, local tools available to the agent. No eval or shell execution."""
 
 import ast
+import math
 import operator
 from datetime import datetime
 
@@ -19,21 +20,29 @@ _UNARY_OPERATORS = {
 }
 
 
+def _validate_number(value):
+    if type(value) not in (int, float):
+        raise ValueError("Only real numbers are supported.")
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("Non-finite numbers are not supported.")
+    if abs(value) > 1e100:
+        raise ValueError("Result is too large.")
+    return value
+
+
 def _evaluate_node(node):
     """Evaluate only a small, allowlisted arithmetic AST."""
     if isinstance(node, ast.Constant) and type(node.value) in (int, float):
-        return node.value
+        return _validate_number(node.value)
     if isinstance(node, ast.BinOp) and type(node.op) in _BINARY_OPERATORS:
         left = _evaluate_node(node.left)
         right = _evaluate_node(node.right)
         if isinstance(node.op, ast.Pow) and abs(right) > 10:
             raise ValueError("Exponent is too large (maximum absolute value: 10).")
         result = _BINARY_OPERATORS[type(node.op)](left, right)
-        if isinstance(result, (int, float)) and abs(result) > 1e100:
-            raise ValueError("Result is too large.")
-        return result
+        return _validate_number(result)
     if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY_OPERATORS:
-        return _UNARY_OPERATORS[type(node.op)](_evaluate_node(node.operand))
+        return _validate_number(_UNARY_OPERATORS[type(node.op)](_evaluate_node(node.operand)))
     raise ValueError("Only numbers and basic arithmetic operators are allowed.")
 
 

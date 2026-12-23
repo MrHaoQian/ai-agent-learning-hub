@@ -3,8 +3,6 @@
 import json
 import os
 
-from openai import OpenAI
-
 from tools import TOOL_DEFINITIONS, run_tool
 
 
@@ -26,12 +24,15 @@ class Agent:
             )
 
         if client is None:
+            from openai import OpenAI
+
             base_url = os.getenv("OPENAI_BASE_URL") or None
             client = OpenAI(api_key=api_key, base_url=base_url)
 
         self.client = client
         self.model = model or os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-        configured_rounds = max_tool_rounds or int(os.getenv("MAX_TOOL_ROUNDS", "5"))
+        configured_rounds = (int(os.getenv("MAX_TOOL_ROUNDS", "5"))
+                             if max_tool_rounds is None else int(max_tool_rounds))
         self.max_tool_rounds = max(1, min(configured_rounds, 10))
         self.messages = [{"role": "system", "content": SYSTEM_PROMPT}]
 
@@ -43,13 +44,16 @@ class Agent:
         if not isinstance(user_text, str) or not user_text.strip():
             raise ValueError("Please enter a non-empty message.")
 
-        self.messages.append({"role": "user", "content": user_text.strip()})
+        # Commit only a complete turn to history. Failed model requests must not
+        # leave orphan user messages or incomplete tool call chains.
+        messages = self.messages.copy()
+        messages.append({"role": "user", "content": user_text.strip()})
 
         tool_rounds = 0
         for _ in range(self.max_tool_rounds + 1):
             response = self.client.chat.completions.create(
                 model=self.model,
-                messages=self.messages,
+                messages=messages,
                 tools=TOOL_DEFINITIONS,
                 tool_choice="auto",
             )
@@ -57,12 +61,14 @@ class Agent:
 
             if not message.tool_calls:
                 answer = message.content or "(The model returned an empty response.)"
-                self.messages.append({"role": "assistant", "content": answer})
+                messages.append({"role": "assistant", "content": answer})
+                self.messages = messages
                 return answer
 
             if tool_rounds >= self.max_tool_rounds:
                 answer = "I stopped because the tool-call limit was reached. Please narrow the request and try again."
-                self.messages.append({"role": "assistant", "content": answer})
+                messages.append({"role": "assistant", "content": answer})
+                self.messages = messages
                 return answer
 
             tool_rounds += 1
@@ -81,7 +87,7 @@ class Agent:
                     for call in message.tool_calls
                 ],
             }
-            self.messages.append(assistant_message)
+            messages.append(assistant_message)
 
             for call in message.tool_calls:
                 try:
@@ -91,7 +97,7 @@ class Agent:
                 except Exception as exc:
                     payload = {"ok": False, "error": str(exc)}
 
-                self.messages.append(
+                messages.append(
                     {
                         "role": "tool",
                         "tool_call_id": call.id,
@@ -99,10 +105,11 @@ class Agent:
                     }
                 )
 
-        self.messages.append(
+        messages.append(
             {
                 "role": "assistant",
                 "content": "I stopped because the tool-call limit was reached. Please narrow the request and try again.",
             }
         )
-        return self.messages[-1]["content"]
+        self.messages = messages
+        return messages[-1]["content"]
