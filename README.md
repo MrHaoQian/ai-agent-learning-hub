@@ -1,5 +1,7 @@
 # AI Agent Learning Hub
 
+[简体中文全文](README.zh-CN.md)
+
 > A practical, structured learning hub for building AI agents — from fundamentals to production-ready systems.
 
 [简体中文](#中文说明) | [English](#english)

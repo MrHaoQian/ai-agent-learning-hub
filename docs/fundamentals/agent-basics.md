@@ -1,5 +1,7 @@
 # AI Agent Fundamentals
 
+[简体中文全文](agent-basics.zh-CN.md)
+
 ## A working definition
 
 An AI agent is a software system that uses a model to interpret a goal, choose among available actions, and use feedback from its environment to make progress. The model is only one component: tools, state, policies, and evaluation matter just as much.

@@ -1,5 +1,7 @@
 # Tool-Using AI Agent (Python)
 
+[简体中文全文](README.zh-CN.md)
+
 A minimal but real AI agent that uses an OpenAI-compatible chat model and calls local tools. It is intentionally small enough to understand end to end.
 
 ## What it can do

@@ -1,5 +1,7 @@
 # AI Agent Learning Roadmap
 
+[简体中文全文](roadmap.zh-CN.md)
+
 A project-based path. Each stage should produce a small artifact you can explain, run, and evaluate.
 
 ## Stage 1 — Understand the agent loop

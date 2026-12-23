@@ -1,5 +1,7 @@
 # Resources
 
+[简体中文全文](README.zh-CN.md)
+
 Add high-quality references here, grouped by topic. Prefer primary documentation and papers; include a short note explaining why each resource is useful and the date you checked it.
 
 ## Topics to collect

@@ -1,5 +1,7 @@
 # Hands-on Projects
 
+[简体中文全文](README.zh-CN.md)
+
 Build these in increasing order of complexity.
 
 1. **Tool-using assistant** — A single agent with two safe tools and structured output.

@@ -1,5 +1,7 @@
 # Python Examples
 
+[简体中文全文](README.zh-CN.md)
+
 Runnable examples will live in this directory.
 
 ## Suggested first example
